@@ -59,7 +59,7 @@ Create a `.env` file in the project root.
 
 ```env
 PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/brandopedia
+MONGODB_URI=mongodb://127.0.0.1:27017/airask
 CORS_ORIGINS=http://localhost:3000,http://localhost:8081
 ```
 
