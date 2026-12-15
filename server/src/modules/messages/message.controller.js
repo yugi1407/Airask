@@ -18,6 +18,35 @@ const createMessage = async (req, res) => {
   }
 };
 
+const sendWhatsAppMessage = async (req, res) => {
+  try {
+    const { contactId, message } = req.body;
+
+    if (!contactId || !message) {
+      return res.status(400).json({
+        success: false,
+        message: 'contactId and message are required'
+      });
+    }
+
+    const result = await messageService.sendWhatsAppMessage(
+      contactId,
+      message
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'WhatsApp message sent successfully',
+      data: result
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 const getAllMessages = async (req, res) => {
   try {
     const messages = await messageService.getAllMessages();
@@ -107,11 +136,51 @@ const getMessagesByContactId = async (req, res) => {
 };
 
 
+const sendBulkWhatsAppMessages = async (req, res) => {
+  try {
+    const { contactIds, message } = req.body;
+
+    if (!Array.isArray(contactIds) || contactIds.length === 0 || !message) {
+      return res.status(400).json({
+        success: false,
+        message: 'contactIds array and message are required'
+      });
+    }
+
+    if (contactIds.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Maximum 100 contacts allowed per request'
+      });
+    }
+
+    const result = await messageService.sendBulkWhatsAppMessages(
+      [...new Set(contactIds)],
+      message
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Bulk WhatsApp processing completed',
+      data: result
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+
 module.exports = {
   createMessage,
   getAllMessages,
   getMessageById,
   getMessagesByContactId,
   updateMessage,
-  deleteMessage
+  deleteMessage,
+  sendWhatsAppMessage,
+  sendBulkWhatsAppMessages
 };

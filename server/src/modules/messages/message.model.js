@@ -31,7 +31,23 @@ const messageSchema = new mongoose.Schema(
       type: String,
       enum: ['pending', 'sent', 'delivered', 'read', 'failed'],
       default: 'pending'
+    },
+
+    whatsappMessageId: {
+      type: String,
+      default: null
+    },
+
+    error: {
+      type: String,
+      default: null
+    },
+
+    sentAt: {
+      type: Date,
+      default: null
     }
+
   },
   { timestamps: true }
 );
