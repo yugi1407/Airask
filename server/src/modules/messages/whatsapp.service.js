@@ -100,10 +100,12 @@ const submitTemplateToMeta = async (template) => {
   const result = await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      result.error?.message || 'Template submission to Meta failed'
-    );
-  }
+  console.log('Meta Template API Error:', JSON.stringify(result, null, 2));
+
+  throw new Error(
+    JSON.stringify(result.error || result, null, 2)
+  );
+}
 
   return result;
 };
