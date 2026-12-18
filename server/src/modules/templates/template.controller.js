@@ -76,3 +76,23 @@ exports.submitTemplate = async (req, res) => {
     });
   }
 };
+
+
+exports.syncTemplateStatus = async (req, res) => {
+  try {
+    const template = await templateService.syncTemplateStatus(
+      req.params.id
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'Template status synced successfully',
+      data: template
+    });
+  } catch (error) {
+    return res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};

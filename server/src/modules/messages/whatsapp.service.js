@@ -111,7 +111,42 @@ const submitTemplateToMeta = async (template) => {
 };
 
 
+const getMetaTemplateByName = async (name) => {
+  const businessAccountId = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID;
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+
+  if (!businessAccountId || !accessToken) {
+    throw new Error('WhatsApp environment variables are missing');
+  }
+
+  const url = new URL(
+    `https://graph.facebook.com/${API_VERSION}/${businessAccountId}/message_templates`
+  );
+
+  url.searchParams.set('name', name);
+  url.searchParams.set('fields', 'id,name,language,status,category');
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.error?.message || 'Failed to fetch Meta templates'
+    );
+  }
+
+  return result.data || [];
+};
+
+
 module.exports = {
   sendTextMessage: sendWhatsAppMessage,
-  submitTemplateToMeta
+  submitTemplateToMeta,
+  getMetaTemplateByName
 };
