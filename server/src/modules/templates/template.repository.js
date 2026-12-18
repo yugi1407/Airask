@@ -21,6 +21,7 @@ const updateById = (id, data) =>
 const deleteById = (id) =>
   Template.findByIdAndDelete(id);
 
+
 module.exports = {
   create,
   findAll,
