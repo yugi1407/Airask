@@ -144,9 +144,58 @@ const getMetaTemplateByName = async (name) => {
   return result.data || [];
 };
 
+const sendTemplateMessage = async (to, templateName, languageCode, bodyParams = []) => {
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+
+  if (!phoneNumberId || !accessToken) {
+    throw new Error('WhatsApp environment variables are missing');
+  }
+
+  const template = {
+    name: templateName,
+    language: { code: languageCode }
+  };
+
+  if (bodyParams.length > 0) {
+    template.components = [
+      {
+        type: 'body',
+        parameters: bodyParams.map((text) => ({ type: 'text', text: String(text) }))
+      }
+    ];
+  }
+
+  const response = await fetch(
+    `https://graph.facebook.com/${API_VERSION}/${phoneNumberId}/messages`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'template',
+        template
+      })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error?.message || 'WhatsApp template request failed');
+  }
+
+  return result;
+};
 
 module.exports = {
   sendTextMessage: sendWhatsAppMessage,
   submitTemplateToMeta,
-  getMetaTemplateByName
+  getMetaTemplateByName,
+  sendTemplateMessage 
 };

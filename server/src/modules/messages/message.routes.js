@@ -12,6 +12,7 @@ router.get('/:id', messageController.getMessageById);
 router.get('/contact/:contactId', messageController.getMessagesByContactId);
 router.put('/:id', messageController.updateMessage);
 router.delete('/:id', messageController.deleteMessage);
+router.post('/send-template', messageController.sendWhatsAppTemplate);
 
 
 module.exports = router;

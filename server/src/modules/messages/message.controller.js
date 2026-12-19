@@ -173,6 +173,42 @@ const sendBulkWhatsAppMessages = async (req, res) => {
   }
 };
 
+const sendWhatsAppTemplate = async (req, res) => {
+  try {
+    const { contactIds, templateId, variables } = req.body;
+
+    if (!Array.isArray(contactIds) || contactIds.length === 0 || !templateId) {
+      return res.status(400).json({
+        success: false,
+        message: 'contactIds array and templateId are required'
+      });
+    }
+
+    if (contactIds.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Maximum 100 contacts allowed per request'
+      });
+    }
+
+    const result = await messageService.sendWhatsAppTemplate(
+      [...new Set(contactIds)],
+      templateId,
+      variables
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Template sending completed',
+      data: result
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
 
 module.exports = {
   createMessage,
@@ -182,5 +218,6 @@ module.exports = {
   updateMessage,
   deleteMessage,
   sendWhatsAppMessage,
-  sendBulkWhatsAppMessages
+  sendBulkWhatsAppMessages,
+  sendWhatsAppTemplate
 };
